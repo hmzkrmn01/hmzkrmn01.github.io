@@ -1,5 +1,5 @@
 // Namaz Vakti service worker: çevrimdışı önbellek ve günlük ayet bildirimi.
-const CACHE = "namazvakti-v10";
+const CACHE = "namazvakti-v11";
 const ASSETS = [
   "./",
   "./index.html",
