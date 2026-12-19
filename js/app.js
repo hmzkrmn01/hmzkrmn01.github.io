@@ -399,7 +399,6 @@
     if (!panel) return;
     const s = window.Notify.loadPrayer();
     const pt = permText(window.Notify.permission());
-    const ezanExists = window.APP_CONFIG && window.APP_CONFIG.ezanUrl ? window.APP_CONFIG.ezanUrl : "./assets/ezan.mp3";
     panel.innerHTML =
       "<h2>Namaz Vakti Bildirimleri</h2>" +
       '<label class="switch-row">' +
@@ -420,26 +419,18 @@
       '<label class="switch-row">' +
         "<div>" +
           '<div class="row-title">Vakit girince ezan sesi çal</div>' +
-          '<div class="row-sub">Vakit girdiğinde ezan kaydı veya dahili zil sesi çalar.</div>' +
+          '<div class="row-sub">Vakit girdiğinde ezan sesi çalar.</div>' +
         "</div>" +
         '<input type="checkbox" class="switch" data-role="p-sound"' + (s.sound ? " checked" : "") + ' aria-label="Ezan sesi çal">' +
       "</label>" +
-      '<div class="time-row">' +
-        "<label for=\"pSoundType\">Ses türü</label>" +
-        '<select class="select p-sound-select" data-role="p-sound-type" aria-label="Ses türü">' +
-          '<option value="ezan"' + (s.soundType === "ezan" ? " selected" : "") + ">Ezan sesi</option>" +
-          '<option value="chime"' + (s.soundType === "chime" ? " selected" : "") + ">Dahili zil sesi</option>" +
-        "</select>" +
-      "</div>" +
       '<div class="notify-actions">' +
         '<button type="button" class="btn" data-role="p-test-sound">Sesi dinle</button>' +
       "</div>" +
-      '<p class="note">Ezan sesi için kendi ezan kaydınızı <strong>' + ezanExists + '</strong> olarak ekleyin. Kayıt yoksa dahili zil sesi çalar. Ses ve bildirimler uygulama açıkken çalışır; arka planda tarayıcı sınırlaması olabilir.</p>';
+      '<p class="note">Ses ve bildirimler uygulama açıkken çalışır; arka planda tarayıcı sınırlaması olabilir.</p>';
 
     const toggle = $('[data-role="p-toggle"]', panel);
     const pre = $('[data-role="p-pre"]', panel);
     const sound = $('[data-role="p-sound"]', panel);
-    const soundType = $('[data-role="p-sound-type"]', panel);
     const testBtn = $('[data-role="p-test-sound"]', panel);
 
     toggle.addEventListener("change", async function () {
@@ -455,7 +446,7 @@
         cur.enabled = true;
         cur.pre15 = pre.checked;
         cur.sound = sound.checked;
-        cur.soundType = soundType.value;
+        cur.soundType = "ezan";
         window.Notify.savePrayer(cur);
         toast("Namaz vakti hatırlatmaları açıldı.");
       } else {
@@ -479,16 +470,10 @@
       window.Notify.savePrayer(cur);
     });
 
-    soundType.addEventListener("change", function () {
-      const cur = window.Notify.loadPrayer();
-      cur.soundType = soundType.value === "chime" ? "chime" : "ezan";
-      window.Notify.savePrayer(cur);
-    });
-
     testBtn.addEventListener("click", async function () {
       window.Notify.unlockAudio();
       toast("Ses çalınıyor…");
-      const ok = await window.Notify.playEzan(soundType.value === "chime" ? "chime" : "ezan");
+      const ok = await window.Notify.playEzan("ezan");
       if (!ok) toast("Ses çalınamadı. Tarayıcı ses iznini kontrol edin.");
     });
   }

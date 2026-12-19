@@ -33,7 +33,7 @@ window.Notify = (function () {
           enabled: !!s.enabled,
           pre15: s.pre15 !== undefined ? !!s.pre15 : true,
           sound: s.sound !== undefined ? !!s.sound : true,
-          soundType: s.soundType === "chime" ? "chime" : "ezan",
+          soundType: "ezan",
           fired: s.fired && typeof s.fired === "object" ? s.fired : {}
         };
       }
