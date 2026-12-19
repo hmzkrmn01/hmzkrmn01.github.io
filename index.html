@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#0f5132">
+  <meta name="theme-color" content="#0f5132" id="themeColor">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.googleadservices.com https://*.googletagservices.com https://*.googletagmanager.com https://*.gstatic.com https://*.googleusercontent.com https://*.adtrafficquality.google https://adservice.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; media-src 'self'; connect-src 'self' https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.googleadservices.com https://*.googletagservices.com https://*.gstatic.com https://*.adtrafficquality.google; frame-src https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
   <meta name="description" content="Namaz vakitleri, namaz nasıl kılınır öğreticisi, rekat sayıları, dualar ve günlük ayet.">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -16,7 +18,7 @@
   <link rel="icon" href="./icons/icon-192.png" type="image/png" sizes="192x192">
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
   <link rel="stylesheet" href="./css/styles.css">
-  <script async data-adsense="1" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4588252957133920" crossorigin="anonymous"></script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4588252957133920" crossorigin="anonymous"></script>
 </head>
 <body>
   <div class="app">
@@ -238,6 +240,21 @@
               <div class="row-sub">Vakitler seçilen şehre göre hesaplanır.</div>
             </div>
             <button type="button" class="btn" id="changeCityBtn">Şehir Değiştir</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Görünüm</h2>
+          <div class="settings-row">
+            <div>
+              <div class="row-title">Tema</div>
+              <div class="row-sub">Uygulamanın renkleri.</div>
+            </div>
+            <select id="themeSelect" class="select theme-select" aria-label="Tema">
+              <option value="auto">Otomatik (cihaz)</option>
+              <option value="light">Açık</option>
+              <option value="dark">Koyu</option>
+            </select>
           </div>
         </div>
 
