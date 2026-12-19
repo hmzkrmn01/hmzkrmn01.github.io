@@ -2,8 +2,34 @@
   "use strict";
 
   const STORAGE_KEY = "namazvakti_state_v1";
+  const THEME_KEY = "namazvakti_theme_v1";
   const $ = function (sel, root) { return (root || document).querySelector(sel); };
   const $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+
+  // ---------- Tema ----------
+  function loadTheme() {
+    try {
+      const t = localStorage.getItem(THEME_KEY);
+      return t === "light" || t === "dark" || t === "auto" ? t : "auto";
+    } catch (e) { return "auto"; }
+  }
+  function effectiveTheme(t) {
+    if (t === "dark" || t === "light") return t;
+    try { return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; } catch (e) { return "light"; }
+  }
+  function applyTheme(t) {
+    const theme = t === "light" || t === "dark" ? t : "auto";
+    document.documentElement.setAttribute("data-theme", theme);
+    const meta = document.getElementById("themeColor");
+    if (meta) meta.setAttribute("content", effectiveTheme(theme) === "dark" ? "#0e1512" : "#0f5132");
+  }
+  function saveTheme(t) {
+    try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
+  }
+  applyTheme(loadTheme());
+  try {
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function () { applyTheme(loadTheme()); });
+  } catch (e) {}
 
   const PRAYER_META = {
     fajr: { name: "İmsak", note: "Sabah namazı vakti başlar", icon: "imsak" },
@@ -32,7 +58,10 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const s = JSON.parse(raw);
-        if (s.city && typeof s.city.lat === "number" && typeof s.city.lng === "number" && typeof s.city.name === "string") {
+        if (s.city && typeof s.city.lat === "number" && typeof s.city.lng === "number" && typeof s.city.name === "string" &&
+            isFinite(s.city.lat) && isFinite(s.city.lng) &&
+            s.city.lat >= -90 && s.city.lat <= 90 && s.city.lng >= -180 && s.city.lng <= 180 &&
+            (s.city.name === "Konumum" || (window.CITIES || []).some(function (c) { return c.name === s.city.name; }))) {
           base.city = { name: s.city.name, lat: s.city.lat, lng: s.city.lng };
         }
         if (s.method && window.Prayer.METHODS[s.method]) base.method = s.method;
@@ -95,18 +124,18 @@
       if (el.dataset.mounted) return;
       el.dataset.mounted = "1";
       const key = el.dataset.slot;
-      const slotId = slots[key];
-      if (cfg.client && slotId) {
-        if (!document.querySelector("script[data-adsense]")) {
+      const slotId = String(slots[key] || "").replace(/[^0-9]/g, "");
+      const client = /^ca-pub-[0-9]{16}$/.test(String(cfg.client || "")) ? String(cfg.client) : "";
+      if (client && slotId) {
+        if (!document.querySelector('script[src*="adsbygoogle.js"]')) {
           const s = document.createElement("script");
           s.async = true;
-          s.setAttribute("data-adsense", "1");
-          s.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" + encodeURIComponent(cfg.client);
+          s.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" + encodeURIComponent(client);
           s.crossOrigin = "anonymous";
           document.head.appendChild(s);
         }
         el.innerHTML =
-          '<ins class="adsbygoogle" style="display:block" data-ad-client="' + cfg.client + '" data-ad-slot="' + slotId + '" data-ad-format="auto" data-full-width-responsive="true"></ins>';
+          '<ins class="adsbygoogle" style="display:block" data-ad-client="' + client + '" data-ad-slot="' + slotId + '" data-ad-format="auto" data-full-width-responsive="true"></ins>';
         try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
       } else {
         el.innerHTML =
@@ -597,6 +626,16 @@
       if (state.view === "imsak") renderImsak();
       toast("Hesaplama yöntemi değiştirildi.");
     };
+    const themeSel = $("#themeSelect");
+    if (themeSel) {
+      themeSel.value = loadTheme();
+      themeSel.onchange = function () {
+        const t = themeSel.value === "light" || themeSel.value === "dark" ? themeSel.value : "auto";
+        saveTheme(t);
+        applyTheme(t);
+        toast(t === "dark" ? "Koyu tema açıldı." : t === "light" ? "Açık tema açıldı." : "Tema cihaz ayarına bırakıldı.");
+      };
+    }
   }
 
   // ---------- Şehir seçimi ----------
