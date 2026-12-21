@@ -940,8 +940,38 @@
     }
   }
 
+  // ---------- Giriş ekranı ----------
+  const SPLASH_KEY = "namazvakti_splash_v1";
+  function initSplash() {
+    const el = $("#splash");
+    if (!el) return;
+    let seen = false;
+    try { seen = sessionStorage.getItem(SPLASH_KEY) === "1"; } catch (e) {}
+    if (seen) { el.hidden = true; return; }
+    el.hidden = false;
+    document.documentElement.classList.add("splash-open");
+    const btn = $("#splashStart");
+    let closed = false;
+    function close() {
+      if (closed) return;
+      closed = true;
+      try { sessionStorage.setItem(SPLASH_KEY, "1"); } catch (e) {}
+      document.documentElement.classList.remove("splash-open");
+      el.classList.add("hide");
+      setTimeout(function () { el.hidden = true; }, 450);
+    }
+    if (btn) {
+      btn.addEventListener("click", close);
+      setTimeout(function () { try { btn.focus(); } catch (e) {} }, 60);
+    }
+    document.addEventListener("keydown", function (e) {
+      if (!el.hidden && (e.key === "Escape" || e.key === "Enter")) close();
+    });
+  }
+
   // ---------- Başlat ----------
   function init() {
+    initSplash();
     document.addEventListener("click", function (e) {
       const navBtn = e.target.closest("[data-view]");
       if (navBtn && (navBtn.closest("#topnav") || navBtn.closest("#bottomnav"))) {
